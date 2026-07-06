@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather App</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="card">
+    <div class="search">
+      <input type="text" placeholder="Enter city name" spellcheck="false" />
+      <button><img src="images/search.png" alt="Search" /></button>
+    </div>
+    <div class="weather">
+      <img src="images/rain.png" class="weather-icon" alt="Weather Icon" />
+      <h1 class="temperature">25°C</h1>
+      <h2 class="city">New York</h2>
+      <div class="details">
+        <div class="col">
+          <img src="images/humidity.png" alt="Humidity" />
+          <div>
+            <p class="humidity-value">50%</p>
+            <p>Humidity</p>
+          </div>
+        </div>
+        <div class="col">
+          <img src="images/wind.png" alt="Wind" />
+          <div>
+            <p class="wind-value">10 km/h</p>
+            <p>Wind Speed</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      const searchInput = document.querySelector(".search input");
+      const searchButton = document.querySelector(".search button");
+
+      const weather = document.querySelector(".weather");
+      const cityElement = document.querySelector(".city");
+      const tempElement = document.querySelector(".temperature");
+      const humidityElement = document.querySelector(".humidity-value");
+      const windElement = document.querySelector(".wind-value");
+      const weatherIcon = document.querySelector(".weather-icon");
+
+      async function checkWeather(city) {
+        try {
+          // Cari koordinat kota
+          const geoResponse = await fetch(
+            `https://geocoding-api.open-meteo.com/v1/search?name=${city}&count=1`
+          );
+
+          const geoData = await geoResponse.json();
+
+          if (!geoData.results) {
+            alert("City not found!");
+            return;
+          }
+
+          const location = geoData.results[0];
+
+          // Ambil data cuaca
+          const weatherResponse = await fetch(
+            `https://api.open-meteo.com/v1/forecast?latitude=${location.latitude}&longitude=${location.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code`
+          );
+
+          const weatherData = await weatherResponse.json();
+
+          // Update data
+          cityElement.innerHTML = location.name;
+          tempElement.innerHTML =
+            Math.round(weatherData.current.temperature_2m) + "°C";
+
+          humidityElement.innerHTML =
+            weatherData.current.relative_humidity_2m + "%";
+
+          windElement.innerHTML =
+            weatherData.current.wind_speed_10m + " km/h";
+
+          // Update icon
+          const code = weatherData.current.weather_code;
+
+          const weatherCodes = {
+            0: "clear.png",
+
+            1: "clouds.png",
+            2: "clouds.png",
+            3: "clouds.png",
+
+            45: "mist.png",
+            48: "mist.png",
+
+            51: "drizzle.png",
+            53: "drizzle.png",
+            55: "drizzle.png",
+            56: "drizzle.png",
+            57: "drizzle.png",
+
+            61: "rain.png",
+            63: "rain.png",
+            65: "rain.png",
+            80: "rain.png",
+            81: "rain.png",
+            82: "rain.png",
+
+            71: "snow.png",
+            73: "snow.png",
+            75: "snow.png",
+            77: "snow.png",
+            85: "snow.png",
+            86: "snow.png",
+          };
+
+          weatherIcon.src = `images/${weatherCodes[code] || "clouds.png"
+            }`;
+
+          weather.style.display = "block";
+        } catch (error) {
+          console.error(error);
+          alert("Something went wrong!");
+        }
+      }
+
+      searchButton.addEventListener("click", () => {
+        const city = searchInput.value.trim();
+
+        if (city !== "") {
+          checkWeather(city);
+        }
+      });
+
+      searchInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+          const city = searchInput.value.trim();
+
+          if (city !== "") {
+            checkWeather(city);
+          }
+        }
+      });
+    </script>
+</body>
+
+</html>
